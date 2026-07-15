@@ -1,0 +1,10 @@
+[package]
+name = "cryo-io"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+enigo = "0.6.1"
+image = "0.25.10"
+imageproc = { version = "0.27.0", features = ["rayon"] }
