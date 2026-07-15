@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["cryo-io", "cryo-log"]
+members = ["cryo-io", "cryo-log", "cryo-spy"]
 
 [workspace.package]
 edition = "2024"
