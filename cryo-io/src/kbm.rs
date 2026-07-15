@@ -180,7 +180,7 @@ impl Kbm {
         Ok(Self { enigo })
     }
 
-    /// Runs `f` with the thread local instance of [`Kbm`].
+    /// Runs `f` with the shared [`Kbm`].
     pub fn with<F, R>(f: F) -> R
     where
         F: FnOnce(&mut Self) -> R,

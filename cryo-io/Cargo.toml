@@ -8,3 +8,4 @@ anyhow.workspace = true
 enigo = "0.6.1"
 image = "0.25.10"
 imageproc = { version = "0.27.0", features = ["rayon"] }
+xcap = "0.9.6"
