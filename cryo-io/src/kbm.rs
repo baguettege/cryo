@@ -183,7 +183,7 @@ impl Kbm {
     /// Runs `f` with the thread local instance of [`Kbm`].
     pub fn with<F, R>(f: F) -> R
     where
-        F: FnOnce(&mut Kbm) -> R,
+        F: FnOnce(&mut Self) -> R,
     {
         KBM.with_borrow_mut(f)
     }
