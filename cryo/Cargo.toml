@@ -1,0 +1,12 @@
+[package]
+name = "cryo"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+cryo-io = { path = "../cryo-io" }
+cryo-log = { path = "../cryo-log" }
+cryo-tds = { path = "../cryo-tds" }
+anyhow.workspace = true
+open = "5.4.0"
+sysinfo = "0.39.6"
