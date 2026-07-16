@@ -4,10 +4,18 @@
 //! [`lobby::play::survival`] contains the GUI reached within the lobby via
 //! `PLAY` -> `Survival`, and so on.
 
+/// A GUI element with a fixed position on a `1920x1080` screen.
+pub trait Position {
+    /// Returns the position of this value at `1920x1080`.
+    fn position(&self) -> (i32, i32);
+}
+
 pub mod lobby {
     pub const PLAY: (i32, i32) = (955, 910);
 
     pub mod play {
+        pub const SURVIVAL: (i32, i32) = (955, 565);
+        
         pub mod survival {
             pub const EASY: (i32, i32) = (350, 550);
             pub const CASUAL: (i32, i32) = (605, 550);
