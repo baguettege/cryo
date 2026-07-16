@@ -224,8 +224,8 @@ impl Kbm {
     /// unit; it is an arbitrary value.
     pub fn scroll(&mut self, direction: Scroll, amount: u32) -> Result<()> {
         let amount = match direction {
-            Scroll::Down => -(amount as i32),
-            Scroll::Up => amount as i32,
+            Scroll::Down => amount as i32,
+            Scroll::Up => -(amount as i32),
         };
 
         self.enigo.scroll(amount, Axis::Vertical)?;

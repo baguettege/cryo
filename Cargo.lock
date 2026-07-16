@@ -702,11 +702,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "cryo-playground"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "cryo-io",
+ "cryo-tds",
+]
+
+[[package]]
 name = "cryo-spy"
 version = "0.1.0"
 dependencies = [
  "rdev",
 ]
+
+[[package]]
+name = "cryo-tds"
+version = "0.1.0"
 
 [[package]]
 name = "dispatch2"
