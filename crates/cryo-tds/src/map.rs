@@ -1,7 +1,7 @@
 use std::fmt::{Formatter, Display};
 
 /// The available survival maps in TDS.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Map {
     SummerCastle,
     AbandonedCity,

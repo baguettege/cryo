@@ -9,7 +9,7 @@ use crate::gui::{
 use std::fmt::{Formatter, Display};
 
 /// The available game modifiers in TDS.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Modifier {
     HiddenEnemies,
     Glass,
