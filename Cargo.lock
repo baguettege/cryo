@@ -691,6 +691,7 @@ dependencies = [
  "cryo-io",
  "cryo-log",
  "cryo-tds",
+ "rdev",
 ]
 
 [[package]]

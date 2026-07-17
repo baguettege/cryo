@@ -8,3 +8,4 @@ cryo-io = { path = "../cryo-io" }
 cryo-log = { path = "../cryo-log" }
 cryo-tds = { path = "../cryo-tds" }
 anyhow.workspace = true
+rdev.workspace = true

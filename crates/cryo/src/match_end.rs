@@ -1,6 +1,6 @@
 use crate::{
-    Result, Difficulty, Map, Modifier, Monitor, Button, wait_for_load, rejoin, enter_match,
-    select_modifiers, select_map, mouse, info, warn,
+    Result, Difficulty, Map, Modifier, Monitor, Button, calibrate_camera, respawn, wait_for_load,
+    rejoin, enter_match, select_modifiers, select_map, mouse, info, warn,
     gui::match_end::{RESTART_MATCH, PLAY_AGAIN, RETURN_TO_LOBBY},
 };
 use std::time::Duration;
@@ -35,13 +35,17 @@ pub fn play_again(
     loop {
         if wait_for_load(monitor, timeout)? { break; }
         warn!("failed to load into map selection lobby, rejoining");
-        
+
         rejoin(monitor, timeout, max_attempts)?;
         enter_match(difficulty)?;
     }
 
+    respawn()?;
+    calibrate_camera()?;
+
     select_modifiers(modifiers)?;
     select_map(map)?;
+
     Ok(())
 }
 

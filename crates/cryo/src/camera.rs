@@ -7,7 +7,11 @@ pub fn calibrate_camera() -> Result<()> {
 
     mouse!(down Button::Right)?;
     sleep!(20 ms);
-    mouse!(move by (0, 1080 / 2))?;
+
+    for dy in (0..(1920 / 2)).step_by(10) {
+        mouse!(move by (0, dy))?;
+    }
+
     sleep!(20 ms);
     mouse!(up Button::Right)?;
 

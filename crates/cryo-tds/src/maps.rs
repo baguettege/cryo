@@ -9,3 +9,11 @@ pub trait Placement {
     /// Returns the screen position of this placement.
     fn position(&self) -> (i32, i32);
 }
+
+// Implement for `(i32, i32)` so users can fall back to raw coordinates if no
+// mappings exist for their desired map.
+impl Placement for (i32, i32) {
+    fn position(&self) -> (i32, i32) {
+        *self
+    }
+}

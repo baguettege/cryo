@@ -1,4 +1,4 @@
-use crate::{Result, Monitor, wait_for_load, info, warn, bail};
+use crate::{Result, Monitor, wait_for_load, sleep, info, warn, bail};
 use std::{time::Duration, process::{Command, Stdio}};
 
 /// Attempts to join TDS, blocking until it succeeds. This will wait for the game
@@ -17,6 +17,7 @@ pub fn join(monitor: &Monitor, timeout: Duration, max_attempts: u32) -> Result<(
 
         warn!("timed out");
         leave()?;
+        sleep!(2 s);
     }
 
     bail!("failed to join after {max_attempts} attempts");
@@ -35,6 +36,7 @@ pub fn leave() -> Result<()> {
 /// Rejoins TDS. This is the same as calling [`leave`] followed by [`join`].
 pub fn rejoin(monitor: &Monitor, timeout: Duration, max_attempts: u32) -> Result<()> {
     leave()?;
+    sleep!(2 s); // Allow Roblox to fully terminate before launching a new instance.
     join(monitor, timeout, max_attempts)?;
     Ok(())
 }
@@ -42,7 +44,7 @@ pub fn rejoin(monitor: &Monitor, timeout: Duration, max_attempts: u32) -> Result
 const TDS_URI: &str = "roblox://placeId=3260590327";
 
 fn start_process() -> Result<()> {
-    Command::new("start")
+    Command::new("cmd")
         .args(["/C", "start", "", TDS_URI])
         .stdout(Stdio::null())
         .stderr(Stdio::null())
