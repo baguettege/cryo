@@ -31,32 +31,26 @@ impl Monitor {
         Self { monitor }
     }
 
-    /// Runs `f` with the `n`th monitor, enumerated once and cached.
+    /// Returns the `n`th [`Monitor`].
     ///
     /// Returns [`Err`] if the `n`th monitor does not exist.
-    pub fn with<F, R>(n: usize, f: F) -> Result<R>
-    where
-        F: FnOnce(&Self) -> R,
-    {
+    pub fn nth(n: usize) -> Result<Self> {
         MONITORS.with(|monitors| {
             match monitors.get(n) {
                 None => bail!("monitor {n} not found"),
-                Some(monitor) => Ok(f(monitor)),
+                Some(monitor) => Ok(monitor.clone()),
             }
         })
     }
 
-    /// Runs `f` with the primary monitor, enumerated once and cached.
+    /// Returns the primary monitor.
     ///
     /// Returns [`Err`] if the primary monitor does not exist.
-    pub fn with_primary<F, R>(f: F) -> Result<R>
-    where
-        F: FnOnce(&Self) -> R,
-    {
+    pub fn primary() -> Result<Self> {
         PRIMARY.with(|monitor| {
             match monitor {
                 None => bail!("primary monitor not found"),
-                Some(monitor) => Ok(f(monitor)),
+                Some(monitor) => Ok(monitor.clone()),
             }
         })
     }

@@ -27,7 +27,9 @@ pub fn join(monitor: &Monitor, timeout: Duration, max_attempts: u32) -> Result<(
 /// Returns [`Err`] if an unexpected error occurs. It will not return an error
 /// if the process was not killed.
 pub fn leave() -> Result<()> {
-    kill_process()
+    kill_process()?;
+    info!("left");
+    Ok(())
 }
 
 /// Rejoins TDS. This is the same as calling [`leave`] followed by [`join`].

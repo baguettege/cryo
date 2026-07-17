@@ -1,5 +1,5 @@
 use crate::gui::{
-    Position,
+    Element,
     lobby::play::survival::{EASY, CASUAL, INTERMEDIATE, MOLTEN, FALLEN, FROST},
 };
 
@@ -14,7 +14,7 @@ pub enum Difficulty {
     Frost,
 }
 
-impl Position for Difficulty {
+impl Element for Difficulty {
     fn position(&self) -> (i32, i32) {
         match self {
             Difficulty::Easy => EASY,

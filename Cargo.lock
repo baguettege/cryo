@@ -716,6 +716,7 @@ name = "cryo-playground"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "cryo",
  "cryo-io",
  "cryo-tds",
 ]

@@ -1,5 +1,5 @@
 use crate::gui::{
-    Position,
+    Element,
     map_select::add_modifiers::{
         HIDDEN_ENEMIES, GLASS, EXPLODING_ENEMIES, LIMITATION_MAKES_CREATIVITY, COMMITTED,
         HEALTHY_ENEMIES, SPEEDY_ENEMIES, QUARANTINE, FOG, FLYING_ENEMIES, BROKE, JAILED_TOWERS,
@@ -25,7 +25,7 @@ pub enum Modifier {
     Inflation,
 }
 
-impl Position for Modifier {
+impl Element for Modifier {
     fn position(&self) -> (i32, i32) {
         match self {
             Modifier::HiddenEnemies => HIDDEN_ENEMIES,
