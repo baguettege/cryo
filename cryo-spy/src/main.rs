@@ -180,7 +180,7 @@ fn main() {
     });
 
     if let Err(e) = result {
-        eprintln!("error when listening for events: {e:?}");
+        eprintln!("error listening for events: {e:?}");
         process::exit(1);
     }
 }

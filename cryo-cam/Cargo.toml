@@ -1,0 +1,8 @@
+[package]
+name = "cryo-cam"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+cryo.workspace = true
+rdev.workspace = true

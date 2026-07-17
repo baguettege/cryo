@@ -694,6 +694,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "cryo-cam"
+version = "0.1.0"
+dependencies = [
+ "cryo",
+ "rdev",
+]
+
+[[package]]
 name = "cryo-io"
 version = "0.1.0"
 dependencies = [
