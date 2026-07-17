@@ -6,6 +6,7 @@ use crate::gui::{
         INFLATION,
     },
 };
+use std::fmt::{Formatter, Display};
 
 /// The available game modifiers in TDS.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -42,5 +43,25 @@ impl Element for Modifier {
             Modifier::JailedTowers => JAILED_TOWERS,
             Modifier::Inflation => INFLATION,
         }
+    }
+}
+
+impl Display for Modifier {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Modifier::HiddenEnemies => "Hidden Enemies",
+            Modifier::Glass => "Glass",
+            Modifier::ExplodingEnemies => "Exploding Enemies",
+            Modifier::LimitationMakesCreativity => "Limitation Makes Creativity",
+            Modifier::Committed => "Committed",
+            Modifier::HealthyEnemies => "Healthy Enemies",
+            Modifier::SpeedyEnemies => "Speedy Enemies",
+            Modifier::Quarantine => "Quarantine",
+            Modifier::Fog => "Fog",
+            Modifier::FlyingEnemies => "Flying Enemies",
+            Modifier::Broke => "Broke",
+            Modifier::JailedTowers => "Jailed Towers",
+            Modifier::Inflation => "Inflation",
+        })
     }
 }

@@ -1,5 +1,5 @@
 use crate::{
-    Result, Modifier, Map, Button, Scroll, Key, mouse, key, sleep,
+    Result, Modifier, Map, Button, Scroll, Key, mouse, key, sleep, info,
     gui::{Element, map_select::{self, READY, ADD_MODIFIERS}},
 };
 
@@ -8,6 +8,15 @@ use crate::{
 /// no modifiers selected.
 pub fn select_modifiers(modifiers: &[Modifier]) -> Result<()> {
     use map_select::add_modifiers::VOTE_FOR_MODIFIERS;
+
+    info!(
+        "selecting modifiers: {}",
+        modifiers
+            .iter()
+            .map(Modifier::to_string)
+            .collect::<Vec<_>>()
+            .join(", "),
+    );
 
     mouse!(click Button::Left, at ADD_MODIFIERS)?;
     sleep!(500 ms);
@@ -42,6 +51,8 @@ pub fn select_modifiers(modifiers: &[Modifier]) -> Result<()> {
 /// most likely result in a lost match.
 pub fn select_map(map: Map) -> Result<()> {
     use map_select::override_map::{SEARCH_BAR, MAP_SELECT_BOX};
+
+    info!("selecting map: {map}");
 
     // Wedge the player into the right corner in the middle of the two leaderboards.
     key!(hold Key::W, for 400 ms)?;

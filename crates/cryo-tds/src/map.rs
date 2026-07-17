@@ -1,3 +1,5 @@
+use std::fmt::{Formatter, Display};
+
 /// The available survival maps in TDS.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Map {
@@ -140,5 +142,11 @@ impl Map {
             Map::SpaceCity => "Space City",
             Map::WinterStronghold => "Winter Stronghold",
         }
+    }
+}
+
+impl Display for Map {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.search_term())
     }
 }

@@ -13,7 +13,7 @@ use std::{sync::LazyLock, time::{Duration, Instant}};
 /// - Top-left coordinate `(910, 660)`
 /// - `80x80`
 static LOAD_REFERENCE: LazyLock<Image> = LazyLock::new(|| {
-    Image::from_bytes(include_bytes!("../../resources/load.png"))
+    Image::from_bytes(include_bytes!("../../../resources/load.png"))
         .expect("`load.png` corrupt")
 });
 

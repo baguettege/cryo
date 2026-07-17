@@ -1,11 +1,19 @@
 [workspace]
 resolver = "3"
-members = ["cryo", "cryo-cam", "cryo-io", "cryo-log", "cryo-playground", "cryo-spy", "cryo-tds"]
+members = [
+    "crates/cryo",
+    "crates/cryo-io",
+    "crates/cryo-log",
+    "crates/cryo-tds",
+    "bin/cryo-playground",
+    "bin/cryo-spy",
+    "bin/cryo-cam",
+]
 
 [workspace.package]
 edition = "2024"
 
 [workspace.dependencies]
-cryo = { path = "cryo" }
+cryo = { path = "crates/cryo" }
 anyhow = "1.0.103"
 rdev = "0.5.3"

@@ -2,6 +2,7 @@ use crate::gui::{
     Element,
     lobby::play::survival::{EASY, CASUAL, INTERMEDIATE, MOLTEN, FALLEN, FROST},
 };
+use std::fmt::{Formatter, Display};
 
 /// The available survival difficulties in TDS.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -24,5 +25,18 @@ impl Element for Difficulty {
             Difficulty::Fallen => FALLEN,
             Difficulty::Frost => FROST,
         }
+    }
+}
+
+impl Display for Difficulty {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Difficulty::Easy => "Easy",
+            Difficulty::Casual => "Casual",
+            Difficulty::Intermediate => "Intermediate",
+            Difficulty::Molten => "Molten",
+            Difficulty::Fallen => "Fallen",
+            Difficulty::Frost => "Frost",
+        })
     }
 }

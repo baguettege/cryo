@@ -1,5 +1,5 @@
 use crate::{
-    Result, Button, Difficulty, sleep, mouse,
+    Result, Button, Difficulty, sleep, mouse, info,
     gui::{Element, lobby::{PLAY, play, login_rewards}},
 };
 
@@ -23,6 +23,8 @@ pub fn claim_login_reward() -> Result<()> {
 pub fn enter_match(difficulty: Difficulty) -> Result<()> {
     use play::{SURVIVAL, survival::squad_size::SOLO};
 
+    info!("entering match: {difficulty}");
+    
     mouse!(click Button::Left, at PLAY)?;
     sleep!(500 ms);
     mouse!(click Button::Left, at SURVIVAL)?;
