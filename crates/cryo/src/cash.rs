@@ -1,0 +1,81 @@
+use crate::{Result, Monitor, duration, sleep};
+use std::time::{Duration, Instant};
+
+/// The number of plausible, successful reads in a row to confirm a target
+/// cash value has been reached.
+const STREAK_THRESHOLD: u32 = 2;
+/// The interval at which to poll the screen at.
+const POLL_INTERVAL: Duration = duration!(500 ms);
+/// The maximum plausible amount of cash that a player can gain between polls.
+const MAX_PLAUSIBLE_DELTA: u32 = 20_000;
+
+/// Waits for the player's cash to read `target` or `timeout` to elapse.
+///
+/// Cash is assumed to only increase.
+///
+/// Returns `Ok(true)` once a plausible reading meets or exceeds `target`, or
+/// `Ok(false)` if `timeout` elapses first.
+pub fn wait_for_cash(monitor: &Monitor, timeout: Duration, target: u32) -> Result<bool> {
+    let start = Instant::now();
+    let mut last_cash: Option<u32> = None;
+    let mut streak = 0u32;
+
+    while start.elapsed() < timeout {
+        sleep!(POLL_INTERVAL);
+
+        let capture = monitor.capture_region(1205, 1007, 64, 16)?;
+        let Ok(lines) = capture.text() else { continue; };
+
+        let cash = lines
+            .iter()
+            .find_map(|line| parse_cash(line));
+        let Some(cash) = cash else { continue; };
+
+        let plausible = match last_cash {
+            None => true,
+            Some(last) => cash >= last && cash - last <= MAX_PLAUSIBLE_DELTA,
+        };
+
+        // Set the baseline regardless if the current read was plausible or not, so
+        // we don't get stuck forever because of a one-off bad read.
+        last_cash = Some(cash);
+
+        if !plausible {
+            streak = 0;
+            continue;
+        }
+
+        streak = if cash >= target { streak + 1 } else { 0 };
+        if streak >= STREAK_THRESHOLD {
+            return Ok(true);
+        }
+    }
+
+    Ok(false)
+}
+
+/// Parses a raw screen capture string into a cash value.
+///
+/// Strips anything resembling a `$` from the beginning and drops all non-digit
+/// characters before parsing. Returns [`None`] if validating `input`'s structure
+/// fails.
+fn parse_cash(input: &str) -> Option<u32> {
+    let input = input.trim();
+    if input.is_empty() { return None; }
+
+    let number = if matches!(input.chars().next()?, '$' | '5' | 's' | 'S') {
+        let mut chars = input.chars();
+        chars.next();
+        chars.as_str()
+    } else {
+        return None;
+    };
+
+    let sanitized: String = number
+        .chars()
+        .filter(|c| c.is_ascii_digit())
+        .collect();
+    if sanitized.is_empty() { return None; }
+
+    sanitized.parse::<u32>().ok()
+}

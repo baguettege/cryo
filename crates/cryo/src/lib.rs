@@ -17,6 +17,7 @@ mod match_start;
 mod match_end;
 mod game;
 mod run;
+mod cash;
 
 pub use cryo_io::{Button, Scroll, Key, Kbm, Image, Monitor, duration, sleep, mouse, key};
 pub use cryo_log::{debug, info, warn, error};
@@ -34,4 +35,5 @@ pub use self::{
     match_end::{restart_match, play_again, return_to_lobby},
     game::{Game, Tower},
     run::run,
+    cash::wait_for_cash,
 };

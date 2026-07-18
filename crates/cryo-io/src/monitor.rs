@@ -57,6 +57,11 @@ impl Monitor {
 }
 
 impl Monitor {
+    /// Returns the name of this monitor.
+    pub fn name(&self) -> Result<String> {
+        Ok(self.monitor.name()?)
+    }
+
     /// Captures the entire monitor into an [`Image`].
     pub fn capture(&self) -> Result<Image> {
         let image = DynamicImage::ImageRgba8(self.monitor.capture_image()?);

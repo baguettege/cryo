@@ -14,7 +14,7 @@ use std::{sync::LazyLock, time::{Duration, Instant}};
 /// - `80x80`
 static LOAD_REFERENCE: LazyLock<Image> = LazyLock::new(|| {
     Image::from_bytes(include_bytes!("../../../resources/load.png"))
-        .expect("`load.png` corrupt")
+        .expect("embedded load image is corrupt")
 });
 
 /// See [`Image::matches`].
@@ -45,6 +45,8 @@ pub fn wait_for_load(monitor: &Monitor, timeout: Duration) -> Result<bool> {
     let mut streak: u32 = 0;
 
     while start.elapsed() < timeout {
+        sleep!(POLL_INTERVAL);
+
         let capture = monitor.capture_region(910, 660, 80, 80)?;
         let matches = LOAD_REFERENCE.matches(&capture, MATCH_THRESHOLD);
 
@@ -65,8 +67,6 @@ pub fn wait_for_load(monitor: &Monitor, timeout: Duration) -> Result<bool> {
                 }
             }
         }
-
-        sleep!(POLL_INTERVAL);
     }
 
     Ok(false)

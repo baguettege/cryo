@@ -1,7 +1,24 @@
-use std::{io::Cursor, path::Path};
+use std::{sync::LazyLock, io::Cursor, path::Path};
 use anyhow::Result;
 use image::{DynamicImage, ImageFormat, GenericImageView};
 use imageproc::template_matching::{match_template_parallel, find_extremes, MatchTemplateMethod};
+use ocrs::{OcrEngine, OcrEngineParams, ImageSource};
+use rten::Model;
+
+static OCR_ENGINE: LazyLock<OcrEngine> = LazyLock::new(|| {
+    let detection_model = Model::load_static_slice(
+        include_bytes!("../../../resources/text-detection.rten"),
+    ).expect("embedded detection model is corrupt");
+    let recognition_model = Model::load_static_slice(
+        include_bytes!("../../../resources/text-recognition.rten"),
+    ).expect("embedded recognition model is corrupt");
+
+    OcrEngine::new(OcrEngineParams {
+        detection_model: Some(detection_model),
+        recognition_model: Some(recognition_model),
+        ..Default::default()
+    }).expect("error initializing OCR engine")
+});
 
 /// An in-memory, PNG-encoded image.
 #[derive(Clone)]
@@ -70,5 +87,25 @@ impl Image {
         let extremes = find_extremes(&result);
 
         extremes.max_value >= threshold
+    }
+
+    /// Recognizes text in the image.
+    ///
+    /// Returns the recognized lines of text in reading order.
+    pub fn text(&self) -> Result<Vec<String>> {
+        let image = self.image.to_rgb8();
+        let source = ImageSource::from_bytes(image.as_raw(), image.dimensions())?;
+
+        let input = OCR_ENGINE.prepare_input(source)?;
+        let word_rects = OCR_ENGINE.detect_words(&input)?;
+        let line_rects = OCR_ENGINE.find_text_lines(&input, &word_rects);
+        let lines = OCR_ENGINE.recognize_text(&input, &line_rects)?;
+
+        let lines = lines
+            .iter()
+            .flatten()
+            .map(ToString::to_string)
+            .collect();
+        Ok(lines)
     }
 }
