@@ -20,7 +20,7 @@ thread_local! {
 }
 
 /// A display monitor.
-#[derive(Clone)]
+#[derive(Debug, Clone)]
 pub struct Monitor {
     monitor: xcap::Monitor,
 }

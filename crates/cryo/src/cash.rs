@@ -1,15 +1,14 @@
-use crate::{Result, Monitor, duration, sleep};
+use crate::{Result, Monitor, duration, sleep, bail};
 use std::time::{Duration, Instant};
 
-/// The number of plausible, successful reads in a row to confirm a target
-/// cash value has been reached.
+/// The number of consecutive successful reads required to confirm a value.
 const STREAK_THRESHOLD: u32 = 2;
 /// The interval at which to poll the screen at.
 const POLL_INTERVAL: Duration = duration!(500 ms);
 /// The maximum plausible amount of cash that a player can gain between polls.
 const MAX_PLAUSIBLE_DELTA: u32 = 20_000;
 
-/// Waits for the player's cash to read `target` or `timeout` to elapse.
+/// Waits for the player's cash to reach `target` or `timeout` to elapse.
 ///
 /// Cash is assumed to only increase.
 ///
@@ -52,6 +51,40 @@ pub fn wait_for_cash(monitor: &Monitor, timeout: Duration, target: u32) -> Resul
     }
 
     Ok(false)
+}
+
+/// Reads the currently selected tower's upgrade cost.
+///
+/// Returns [`Err`] if a stable reading cannot be obtained before `timeout` elapses.
+pub fn read_upgrade_cost(monitor: &Monitor, timeout: Duration) -> Result<u32> {
+    let start = Instant::now();
+    let mut last_cost: Option<u32> = None;
+    let mut streak = 0u32;
+
+    while start.elapsed() < timeout {
+        sleep!(POLL_INTERVAL);
+
+        let capture = monitor.capture_region(108, 613, 108, 24)?;
+        let lines = capture.text()?;
+
+        let cost = lines
+            .iter()
+            .find_map(|line| parse_cash(line));
+        let Some(cost) = cost else { continue; };
+
+        // The first reading sets the initial previous cost but does not contribute to the streak.
+        if let Some(last) = last_cost {
+            streak = if last == cost { streak + 1 } else { 0 };
+
+            if streak >= STREAK_THRESHOLD {
+                return Ok(cost);
+            }
+        }
+
+        last_cost = Some(cost);
+    }
+
+    bail!("failed to read upgrade price after {:.2}s", start.elapsed().as_secs_f64());
 }
 
 /// Parses a raw screen capture string into a cash value.

@@ -6,18 +6,19 @@ use ocrs::{OcrEngine, OcrEngineParams, ImageSource};
 use rten::Model;
 
 static OCR_ENGINE: LazyLock<OcrEngine> = LazyLock::new(|| {
-    let detection_model = Model::load_static_slice(
-        include_bytes!("../../../resources/text-detection.rten"),
-    ).expect("embedded detection model is corrupt");
-    let recognition_model = Model::load_static_slice(
-        include_bytes!("../../../resources/text-recognition.rten"),
-    ).expect("embedded recognition model is corrupt");
+    let detection_model =
+        Model::load_static_slice(include_bytes!("../../../resources/text-detection.rten"))
+            .expect("embedded detection model is corrupt");
+    let recognition_model =
+        Model::load_static_slice(include_bytes!("../../../resources/text-recognition.rten"))
+            .expect("embedded recognition model is corrupt");
 
     OcrEngine::new(OcrEngineParams {
         detection_model: Some(detection_model),
         recognition_model: Some(recognition_model),
         ..Default::default()
-    }).expect("error initializing OCR engine")
+    })
+    .expect("error initializing OCR engine")
 });
 
 /// An in-memory, PNG-encoded image.

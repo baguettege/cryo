@@ -1,9 +1,9 @@
 use crate::{
     Result, Difficulty, Map, Modifier, Monitor, Button, calibrate_camera, respawn, wait_for_load,
-    rejoin, enter_match, select_modifiers, select_map, mouse, info, warn,
+    rejoin, enter_match, select_modifiers, select_map, mouse, info, warn, duration, sleep,
     gui::match_end::{RESTART_MATCH, PLAY_AGAIN, RETURN_TO_LOBBY},
 };
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// Restarts the current match. This assumes the player is currently at the
 /// `YOU LOST` menu.
@@ -63,4 +63,51 @@ pub fn return_to_lobby(monitor: &Monitor, timeout: Duration, max_attempts: u32) 
     }
 
     Ok(())
+}
+
+/// The number of successful `"Return To Lobby"` reads to confirm the match has ended.
+const STREAK_THRESHOLD: u32 = 3;
+/// The interval at which to poll the screen.
+const POLL_INTERVAL: Duration = duration!(500 ms);
+
+/// Waits for the match end screen to appear, indicating the match has ended.
+///
+/// Returns `Ok(true)` once the match has ended, or `Ok(false)` if timed out.
+pub fn wait_for_match_end(monitor: &Monitor, timeout: Duration) -> Result<bool> {
+    let start = Instant::now();
+    let mut streak = 0u32;
+
+    while start.elapsed() < timeout {
+        sleep!(POLL_INTERVAL);
+
+        let capture = monitor.capture_region(1000, 820, 218, 28)?;
+        let lines = capture.text()?;
+
+        let found = lines
+            .iter()
+            .map(|s| normalize_text(s))
+            .any(|s| s == "return to lobby");
+
+        streak = if found { streak + 1 } else { 0 };
+        if streak >= STREAK_THRESHOLD {
+            return Ok(true);
+        }
+    }
+
+    Ok(false)
+}
+
+/// Normalizes `input` by:
+/// - lowercasing
+/// - removing non-alphanumeric characters with spaces
+/// - collapsing whitespaces
+fn normalize_text(input: &str) -> String {
+    input
+        .to_ascii_lowercase()
+        .chars()
+        .map(|c| if c.is_ascii_alphanumeric() { c } else { ' ' })
+        .collect::<String>()
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
 }

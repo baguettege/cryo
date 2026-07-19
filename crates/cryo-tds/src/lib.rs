@@ -5,15 +5,13 @@ pub mod gui;
 mod modifier;
 mod map;
 mod difficulty;
-mod maps;
-mod loadout;
 mod goal;
+mod tower;
 
 pub use self::{
     modifier::Modifier,
     map::Map,
     difficulty::Difficulty,
-    maps::{Placement, DeadAhead},
-    loadout::LoadoutSlot,
     goal::Goal,
+    tower::Tower,
 };

@@ -4,13 +4,16 @@ use std::{time::Duration, process::{Command, Stdio}};
 /// Attempts to join TDS, blocking until it succeeds. This will wait for the game
 /// to fully load before returning.
 ///
+/// Each attempt waits up to `load_timeout` for the game to fully load before
+/// retrying.
+///
 /// Returns [`Err`] if all join attempts fail or an unexpected error occurs.
-pub fn join(monitor: &Monitor, timeout: Duration, max_attempts: u32) -> Result<()> {
+pub fn join(monitor: &Monitor, load_timeout: Duration, max_attempts: u32) -> Result<()> {
     for attempt in 1..=max_attempts {
         info!("joining: attempt {attempt}");
         start_process()?;
 
-        if wait_for_load(monitor, timeout)? {
+        if wait_for_load(monitor, load_timeout)? {
             info!("joined in {attempt} attempts");
             return Ok(());
         }
