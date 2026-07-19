@@ -731,6 +731,7 @@ dependencies = [
  "cryo-io",
  "cryo-strats",
  "cryo-tds",
+ "dotenv",
 ]
 
 [[package]]
@@ -782,6 +783,12 @@ checksum = "ab8ecd87370524b461f8557c119c405552c396ed91fc0a8eec68679eab26f94a"
 dependencies = [
  "libloading",
 ]
+
+[[package]]
+name = "dotenv"
+version = "0.15.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "77c90badedccf4105eca100756a0b1289e191f6fcbdadd3cee1d2f614f97da8f"
 
 [[package]]
 name = "downcast-rs"

@@ -1,7 +1,7 @@
 use crate::{
     Result, Strategy, Goal, Monitor, Game, Difficulty, Map, Modifier, calibrate_camera, respawn,
-    wait_for_load, join, leave, rejoin, claim_login_reward, enter_match, select_modifiers, select_map,
-    ready_up, wait_for_match_end, restart_match, play_again, sleep, info, warn, error,
+    wait_for_load, join, rejoin, claim_login_reward, enter_match, select_modifiers, select_map,
+    ready_up, wait_for_match_end, restart_match, play_again, sleep, info, error, bail,
 };
 use std::{time::Duration, thread, process};
 use rdev::EventType;
@@ -28,6 +28,8 @@ use rdev::EventType;
 /// - the player has VIP
 /// - the players loadout matches `strategy.loadout`
 /// - the player has all the modifiers in `strategy.modifiers` unlocked
+///
+/// 
 pub fn run(
     strategy: Strategy,
     monitor: &Monitor,
@@ -55,26 +57,11 @@ pub fn run(
         (strategy.run)(&mut game)?;
 
         info!("waiting for match to end");
-
-        // If waiting for the match to end fails, rejoin instead of bailing to stop
-        // a genuine failure to read the screen from crashing the program.
         if !wait_for_match_end(monitor, strategy.match_end_timeout)? {
-            warn!(
+            bail!(
                 "timed out waiting for match to end after {:.2}s, rejoining",
                 strategy.match_end_timeout.as_secs_f64(),
             );
-
-            leave()?;
-            join_match(
-                strategy.difficulty,
-                strategy.map,
-                strategy.modifiers,
-                monitor,
-                load_timeout,
-                max_join_attempts,
-            )?;
-
-            continue;
         }
 
         match strategy.goal {

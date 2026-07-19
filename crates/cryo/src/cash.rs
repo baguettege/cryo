@@ -1,4 +1,4 @@
-use crate::{Result, Monitor, duration, sleep, bail};
+use crate::{Result, Monitor, duration, sleep, debug, bail};
 use std::time::{Duration, Instant};
 
 /// The number of consecutive successful reads required to confirm a value.
@@ -34,6 +34,8 @@ pub fn wait_for_cash(monitor: &Monitor, timeout: Duration, target: u32) -> Resul
             None => true,
             Some(last) => cash >= last && cash - last <= MAX_PLAUSIBLE_DELTA,
         };
+        
+        debug!("current_cash={cash}, plausible={plausible}");
 
         // Set the baseline regardless if the current read was plausible or not, so
         // we don't get stuck forever because of a one-off bad read.
@@ -71,6 +73,8 @@ pub fn read_upgrade_cost(monitor: &Monitor, timeout: Duration) -> Result<u32> {
             .iter()
             .find_map(|line| parse_cash(line));
         let Some(cost) = cost else { continue; };
+        
+        debug!("upgrade_cost={cost}");
 
         // The first reading sets the initial previous cost but does not contribute to the streak.
         if let Some(last) = last_cost {

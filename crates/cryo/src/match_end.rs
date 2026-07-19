@@ -1,6 +1,6 @@
 use crate::{
     Result, Difficulty, Map, Modifier, Monitor, Button, calibrate_camera, respawn, wait_for_load,
-    rejoin, enter_match, select_modifiers, select_map, mouse, info, warn, duration, sleep,
+    rejoin, enter_match, select_modifiers, select_map, mouse, debug, info, warn, duration, sleep,
     gui::match_end::{RESTART_MATCH, PLAY_AGAIN, RETURN_TO_LOBBY},
 };
 use std::time::{Duration, Instant};
@@ -87,6 +87,8 @@ pub fn wait_for_match_end(monitor: &Monitor, timeout: Duration) -> Result<bool> 
             .iter()
             .map(|s| normalize_text(s))
             .any(|s| s == "return to lobby");
+        
+        debug!("found_match_end={found}, lines_read=[{}]", lines.join(", "));
 
         streak = if found { streak + 1 } else { 0 };
         if streak >= STREAK_THRESHOLD {

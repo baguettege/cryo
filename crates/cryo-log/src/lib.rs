@@ -1,7 +1,11 @@
 //! Logging utilities for Cryo.
 
-use std::fmt::{Display, Formatter, Arguments};
+use std::{sync::LazyLock, fmt::{Display, Formatter, Arguments}};
 use chrono::Local;
+
+static DEBUG: LazyLock<bool> = LazyLock::new(|| {
+   std::env::var("DEBUG").is_ok_and(|s| s.eq_ignore_ascii_case("true"))
+});
 
 #[doc(hidden)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -29,7 +33,8 @@ pub fn log(args: Arguments, level: Level) {
     let log = format_args!("{level} {time}: {args}");
 
     match level {
-        Level::Debug | Level::Info => println!("{log}"),
+        Level::Debug => if *DEBUG { println!("{log}") }
+        Level::Info => println!("{log}"),
         Level::Warn | Level::Error => eprintln!("{log}"),
     }
 }

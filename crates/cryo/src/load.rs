@@ -1,4 +1,4 @@
-use crate::{Result, Image, Monitor, sleep, duration};
+use crate::{Result, Image, Monitor, sleep, duration, debug};
 use std::{sync::LazyLock, time::{Duration, Instant}};
 
 /// The reference photo used to detect the loading screen.
@@ -49,6 +49,8 @@ pub fn wait_for_load(monitor: &Monitor, timeout: Duration) -> Result<bool> {
 
         let capture = monitor.capture_region(910, 660, 80, 80)?;
         let matches = LOAD_REFERENCE.matches(&capture, MATCH_THRESHOLD);
+
+        debug!("load_matches={matches}");
 
         match state {
             State::NotLoading => {
