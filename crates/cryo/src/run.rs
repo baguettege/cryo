@@ -29,7 +29,7 @@ use rdev::EventType;
 /// - the players loadout matches `strategy.loadout`
 /// - the player has all the modifiers in `strategy.modifiers` unlocked
 ///
-/// 
+///
 pub fn run(
     strategy: Strategy,
     monitor: &Monitor,
@@ -59,7 +59,7 @@ pub fn run(
         info!("waiting for match to end");
         if !wait_for_match_end(monitor, strategy.match_end_timeout)? {
             bail!(
-                "timed out waiting for match to end after {:.2}s, rejoining",
+                "timed out waiting for match to end after {:.2}s",
                 strategy.match_end_timeout.as_secs_f64(),
             );
         }
