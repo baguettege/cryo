@@ -37,5 +37,5 @@ pub use self::{
     cash::{wait_for_cash, read_upgrade_cost},
     game::{Spot, PlacedTower, Game},
     strategy::Strategy,
-    run::run,
+    run::{run, enable_exit_hotkey},
 };

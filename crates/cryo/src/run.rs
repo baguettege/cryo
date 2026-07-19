@@ -20,7 +20,8 @@ use rdev::EventType;
 /// handle unexpected disconnects.
 ///
 /// This function does not return under normal operation - it loops indefinitely
-/// until an error occurs. Pressing `F8` can be used to exit the process.
+/// until an error occurs. It is recommended to call [`enable_exit_hotkey`] before
+/// calling this.
 ///
 /// # Notes
 ///
@@ -28,16 +29,12 @@ use rdev::EventType;
 /// - the player has VIP
 /// - the players loadout matches `strategy.loadout`
 /// - the player has all the modifiers in `strategy.modifiers` unlocked
-///
-///
 pub fn run(
     strategy: Strategy,
     monitor: &Monitor,
     load_timeout: Duration,
     max_join_attempts: u32,
 ) -> Result<()> {
-    exit_on_f8();
-
     join_match(
         strategy.difficulty,
         strategy.map,
@@ -80,7 +77,11 @@ pub fn run(
     }
 }
 
-fn exit_on_f8() {
+/// Enables the F8 exit hotkey.
+///
+/// Spawns a background thread that listens for F8 key presses and terminates
+/// the process when pressed.
+pub fn enable_exit_hotkey() {
     thread::spawn(|| {
         info!("F8 to exit");
 
