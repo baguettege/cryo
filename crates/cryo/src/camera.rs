@@ -1,6 +1,8 @@
 use crate::{Result, Button, Key, sleep, mouse, key};
 
 /// Calibrates the camera to face down and be fully zoomed out.
+///
+/// It is recommended to use maximum sensitivity for this to work reliably.
 pub fn calibrate_camera() -> Result<()> {
     mouse!(move to (1920 / 2, 1080 / 2))?;
     sleep!(40 ms);

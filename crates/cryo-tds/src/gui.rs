@@ -53,8 +53,6 @@ pub mod map_select {
         pub const FLYING_ENEMIES: (i32, i32) = (900, 575);
         pub const BROKE: (i32, i32) = (1000, 575);
         pub const JAILED_TOWERS: (i32, i32) = (1100, 575);
-        /// Requires scrolling to the bottom of the menu.
-        pub const INFLATION: (i32, i32) = (800, 575);
         pub const VOTE_FOR_MODIFIERS: (i32, i32) = (1125, 915);
     }
 

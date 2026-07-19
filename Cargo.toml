@@ -5,9 +5,10 @@ members = [
     "crates/cryo-io",
     "crates/cryo-log",
     "crates/cryo-tds",
+    "crates/cryo-strats",
     "bin/cryo-playground",
     "bin/cryo-spy",
-    "bin/cryo-cam", "crates/cryo-strats",
+    "bin/cryo-cam",
 ]
 
 [workspace.package]

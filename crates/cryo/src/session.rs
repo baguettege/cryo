@@ -18,7 +18,7 @@ pub fn join(monitor: &Monitor, load_timeout: Duration, max_attempts: u32) -> Res
             return Ok(());
         }
 
-        warn!("timed out");
+        warn!("joining: timed out");
         leave()?;
         sleep!(2 s);
     }

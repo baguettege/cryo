@@ -135,10 +135,6 @@ impl Recorder {
                 }
             }
             EventType::ButtonPress(button) => {
-                if let rdev::Button::Right = button {
-
-                }
-
                 if let Ok(button) = Button::try_from(button) {
                     self.record(Event::Mouse { button, point: self.point });
                 }

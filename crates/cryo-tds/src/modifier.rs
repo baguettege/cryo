@@ -3,12 +3,13 @@ use crate::gui::{
     map_select::add_modifiers::{
         HIDDEN_ENEMIES, GLASS, EXPLODING_ENEMIES, LIMITATION_MAKES_CREATIVITY, COMMITTED,
         HEALTHY_ENEMIES, SPEEDY_ENEMIES, QUARANTINE, FOG, FLYING_ENEMIES, BROKE, JAILED_TOWERS,
-        INFLATION,
     },
 };
 use std::fmt::{Formatter, Display};
 
 /// The available game modifiers in TDS.
+/// 
+/// Inflation is intentionally excluded as it is not supported by Cryo.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Modifier {
     HiddenEnemies,
@@ -23,7 +24,6 @@ pub enum Modifier {
     FlyingEnemies,
     Broke,
     JailedTowers,
-    Inflation,
 }
 
 impl Element for Modifier {
@@ -41,7 +41,6 @@ impl Element for Modifier {
             Modifier::FlyingEnemies => FLYING_ENEMIES,
             Modifier::Broke => BROKE,
             Modifier::JailedTowers => JAILED_TOWERS,
-            Modifier::Inflation => INFLATION,
         }
     }
 }
@@ -61,7 +60,6 @@ impl Display for Modifier {
             Modifier::FlyingEnemies => "Flying Enemies",
             Modifier::Broke => "Broke",
             Modifier::JailedTowers => "Jailed Towers",
-            Modifier::Inflation => "Inflation",
         })
     }
 }
