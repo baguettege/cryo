@@ -69,11 +69,17 @@ pub fn return_to_lobby(monitor: &Monitor, timeout: Duration, max_attempts: u32) 
 const STREAK_THRESHOLD: u32 = 3;
 /// The interval at which to poll the screen.
 const POLL_INTERVAL: Duration = duration!(500 ms);
+/// The minimum similarity required to consider detected text a match.
+const TEXT_SIMILARITY_THRESHOLD: f64 = 0.85;
 
 /// Waits for the match end screen to appear, indicating the match has ended.
 ///
 /// Returns `Ok(true)` once the match has ended, or `Ok(false)` if timed out.
 pub fn wait_for_match_end(monitor: &Monitor, timeout: Duration) -> Result<bool> {
+    // We use OCR instead of template matching to detect "Return To Lobby" because
+    // template matching was found to be unreliable for text detection, making it
+    // difficult to distinguish the button text reliably.
+
     let start = Instant::now();
     let mut streak = 0u32;
 
@@ -83,11 +89,8 @@ pub fn wait_for_match_end(monitor: &Monitor, timeout: Duration) -> Result<bool> 
         let capture = monitor.capture_region(1000, 820, 218, 28)?;
         let lines = capture.text()?;
 
-        let found = lines
-            .iter()
-            .map(|s| normalize_text(s))
-            .any(|s| s == "return to lobby");
-        
+        let found = lines.iter().any(|s| is_match_end_text(s));
+
         debug!("found_match_end={found}, lines_read=[{}]", lines.join(", "));
 
         streak = if found { streak + 1 } else { 0 };
@@ -97,6 +100,13 @@ pub fn wait_for_match_end(monitor: &Monitor, timeout: Duration) -> Result<bool> 
     }
 
     Ok(false)
+}
+
+/// Returns whether `input` is similar enough to the match end menu text.
+fn is_match_end_text(input: &str) -> bool {
+    let input = normalize_text(input);
+    let distance = strsim::normalized_levenshtein(&input, "return to lobby");
+    distance >= TEXT_SIMILARITY_THRESHOLD
 }
 
 /// Normalizes `input` by:

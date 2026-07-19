@@ -9,3 +9,4 @@ cryo-log = { path = "../cryo-log" }
 cryo-tds = { path = "../cryo-tds" }
 anyhow.workspace = true
 rdev.workspace = true
+strsim = "0.11.1"
