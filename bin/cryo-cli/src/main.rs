@@ -7,13 +7,16 @@
 mod config;
 
 use self::config::{Config, MonitorKind};
-use cryo::{Result, Monitor, info, error, sleep};
+use cryo::{Result, Monitor, info, error, sleep, bail};
 
 fn main() -> Result<()> {
     let _ = dotenv::dotenv();
-    let config = Config::load()?;
+    let config = match Config::load() {
+        Ok(config) => config,
+        Err(e) => bail!("failed to read `config.json`: {e}"),
+    };
+    
     cryo::enable_exit_hotkey();
-
     loop {
         if let Err(e) = run(&config) {
             error!("{e}");

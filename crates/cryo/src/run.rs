@@ -50,7 +50,8 @@ pub fn run(
         ready_up()?;
         sleep!(1 s);
 
-        let mut game = Game::new(monitor.clone(), strategy.loadout);
+        let inflation = strategy.modifiers.iter().any(|&m| m == Modifier::Inflation);
+        let mut game = Game::new(monitor.clone(), strategy.loadout, inflation);
         (strategy.run)(&mut game)?;
 
         info!("waiting for match to end");

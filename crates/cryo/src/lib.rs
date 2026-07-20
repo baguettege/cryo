@@ -22,7 +22,7 @@ mod run;
 
 pub use cryo_io::{Button, Scroll, Key, Kbm, Image, Monitor, duration, sleep, mouse, key};
 pub use cryo_log::{debug, info, warn, error};
-pub use cryo_tds::{Modifier, Map, Difficulty, Goal, Tower, gui};
+pub use cryo_tds::{Modifier, Map, Difficulty, Goal, Tower, UpgradePath, gui};
 pub use anyhow::{Result, Error, bail, anyhow};
 
 pub use self::{

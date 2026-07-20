@@ -1,4 +1,7 @@
-use cryo::{Result, Game, Strategy, Tower, Difficulty, Map, Modifier, Goal, PlacedTower, duration};
+use cryo::{
+    Result, Game, Strategy, Tower, Difficulty, Map, Modifier, Goal, PlacedTower, UpgradePath,
+    duration,
+};
 
 /// Farms Easy Dead Ahead using Golden Soldier until triumph.
 pub const STRATEGY: Strategy = Strategy {
@@ -127,17 +130,17 @@ fn run(game: &mut Game) -> Result<()> {
         Spot::Gso14,
     ] {
         let mut gso = game.place(Tower::GoldenSoldier, spot, duration!(1 m))?;
-        game.upgrade(&mut gso, duration!(1 m))?;
-        game.upgrade(&mut gso, duration!(1 m))?;
+        game.upgrade(&mut gso, UpgradePath::Single, duration!(1 m))?;
+        game.upgrade(&mut gso, UpgradePath::Single, duration!(1 m))?;
         placed.push(gso);
     }
 
     for gso in placed.iter_mut() {
-        game.upgrade(gso, duration!(1 m))?;
+        game.upgrade(gso, UpgradePath::Single, duration!(1 m))?;
     }
 
     for gso in placed.iter_mut().rev().take(2) {
-        game.upgrade(gso, duration!(1 m))?;
+        game.upgrade(gso, UpgradePath::Single, duration!(1 m))?;
     }
 
     Ok(())

@@ -1,6 +1,6 @@
 use crate::{
-    Result, Monitor, Tower, Button, Key, wait_for_cash, read_upgrade_cost, key, mouse, sleep,
-    duration, bail, info,
+    Result, Monitor, Tower, Button, Key, UpgradePath, wait_for_cash, read_upgrade_cost, key,
+    mouse, sleep, duration, bail, info,
 };
 use std::{fmt::{Formatter, Display}, collections::HashSet, time::Duration};
 
@@ -54,6 +54,7 @@ const UPGRADE_COST_READ_TIMEOUT: Duration = duration!(30 s);
 pub struct Game {
     monitor: Monitor,
     loadout: [Option<Tower>; 5],
+    inflation: bool,
     occupied: HashSet<Spot>,
     selected: Option<Spot>,
 }
@@ -61,10 +62,13 @@ pub struct Game {
 impl Game {
     /// Creates a new [`Game`] with the given loadout and no placed towers.
     ///
+    /// `inflation` determines whether the Inflation modifier is active. When enabled,
+    /// upgrade costs are adjusted to account for the modifier.
+    ///
     /// # Panics
     ///
     /// Panics if `loadout` contains the same tower more than once.
-    pub fn new(monitor: Monitor, loadout: [Option<Tower>; 5]) -> Self {
+    pub fn new(monitor: Monitor, loadout: [Option<Tower>; 5], inflation: bool) -> Self {
         let mut seen = HashSet::new();
         for tower in loadout.iter().flatten() {
             assert!(seen.insert(*tower), "duplicate tower: {tower}");
@@ -73,6 +77,7 @@ impl Game {
         Self {
             monitor,
             loadout,
+            inflation,
             occupied: HashSet::new(),
             selected: None,
         }
@@ -111,10 +116,15 @@ impl Game {
             panic!("loadout does not have {tower}");
         };
 
-        if !wait_for_cash(&self.monitor, timeout, tower.base_cost())? {
+        let cost = if self.inflation {
+            tower.base_cost().strict_mul(3).div_ceil(2)
+        } else {
+            tower.base_cost()
+        };
+        if !wait_for_cash(&self.monitor, timeout, cost)? {
             bail!(
-                "could not afford to place {tower} (${}) after {:.2}s",
-                tower.base_cost(), timeout.as_secs_f64(),
+                "could not afford to place {tower} (${cost}) after {:.2}s",
+                timeout.as_secs_f64(),
             );
         }
 
@@ -151,24 +161,65 @@ impl Game {
     ///
     /// # Panics
     ///
-    /// Panics if `tower` is already at its maximum level.
+    /// Panics if:
+    /// - `tower` is already at its maximum level
+    /// - `path` is [`UpgradePath::Top`] or [`UpgradePath::Bottom`] but the tower has
+    ///   only one upgrade path
+    /// - `path` is [`UpgradePath::Single`] but the tower has two upgrade paths and
+    ///   has reached level 3 or higher.
     ///
     /// # Errors
     ///
     /// Returns an error if reading the upgrade cost fails, or if `timeout` elapses
-    /// before enough cash is available. It is not recommended to handle these errors,
-    /// as they can leave the game in an unpredictable state.
-    pub fn upgrade(&mut self, tower: &mut PlacedTower, timeout: Duration) -> Result<()> {
+    /// before enough cash is available.
+    pub fn upgrade(
+        &mut self,
+        tower: &mut PlacedTower,
+        path: UpgradePath,
+        timeout: Duration,
+    ) -> Result<()> {
+        // Validate the upgrade.
         if tower.level >= tower.tower.max_level() {
-            panic!("cannot upgrade {tower}: already at max level");
+            panic!("cannot upgrade {tower}: already at max level ({})", tower.level);
         }
 
+        let upgrade_paths = tower.tower.upgrade_paths();
+        assert!(
+            upgrade_paths == 1 || upgrade_paths == 2,
+            "invalid upgrade path count {} for {}",
+            upgrade_paths,
+            tower.tower,
+        );
+
+        match (upgrade_paths, path) {
+            (1, UpgradePath::Top | UpgradePath::Bottom) => {
+                panic!(
+                    "invalid upgrade path {} for {}: tower has only one upgrade path",
+                    path,
+                    tower.tower,
+                );
+            }
+            // Note that `3` is used because the only two towers currently, Juggernaut
+            // and Kingpin both get two upgrade paths at level 3, but this is not guaranteed
+            // to stay the same.
+            (2, UpgradePath::Single) if tower.level >= 3 => {
+                panic!(
+                    "invalid upgrade path {} for {} at level {}: two-path towers require top or bottom paths after level 2",
+                    path,
+                    tower.tower,
+                    tower.level,
+                );
+            }
+            _ => {}
+        }
+
+        // The actual logic.
         if self.selected != Some(tower.spot) {
             self.select(tower)?;
             sleep!(500 ms);
         }
 
-        let upgrade_cost = read_upgrade_cost(&self.monitor, UPGRADE_COST_READ_TIMEOUT)?;
+        let upgrade_cost = read_upgrade_cost(&self.monitor, UPGRADE_COST_READ_TIMEOUT, path)?;
         if !wait_for_cash(&self.monitor, timeout, upgrade_cost)? {
             bail!(
                 "could not afford upgrade for {tower} (${upgrade_cost}) after {:.2}s",
@@ -176,11 +227,16 @@ impl Game {
             );
         }
 
-        key!(press Key::E)?;
+        let key = match path {
+            UpgradePath::Single | UpgradePath::Top => Key::E,
+            UpgradePath::Bottom => Key::Z,
+        };
+        key!(press key)?;
         sleep!(500 ms);
 
         tower.level += 1;
-        info!("upgraded {} at {} to level {}", tower.tower, tower.spot, tower.level);
+        info!("upgraded {} at {} on path {} to level {}", tower.tower, tower.spot, path, tower.level);
+
         Ok(())
     }
 

@@ -1,5 +1,5 @@
 use crate::{
-    Result, Modifier, Map, Button, Key, mouse, key, sleep, info,
+    Result, Modifier, Map, Button, Scroll, Key, mouse, key, sleep, info,
     gui::{Element, map_select::{self, READY, ADD_MODIFIERS}},
 };
 
@@ -22,7 +22,18 @@ pub fn select_modifiers(modifiers: &[Modifier]) -> Result<()> {
     sleep!(500 ms);
 
     for modifier in modifiers {
-        mouse!(click Button::Left, at modifier.position())?;
+        if *modifier == Modifier::Inflation {
+            mouse!(move to modifier.position())?;
+            sleep!(200 ms);
+            mouse!(scroll Scroll::Down, by 50)?;
+            sleep!(200 ms);
+            mouse!(click Button::Left)?;
+            sleep!(200 ms);
+            mouse!(scroll Scroll::Up, by 50)?;
+        } else {
+
+        }
+
         sleep!(200 ms);
     }
 

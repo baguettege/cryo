@@ -7,6 +7,7 @@ mod map;
 mod difficulty;
 mod goal;
 mod tower;
+mod upgrade_path;
 
 pub use self::{
     modifier::Modifier,
@@ -14,4 +15,5 @@ pub use self::{
     difficulty::Difficulty,
     goal::Goal,
     tower::Tower,
+    upgrade_path::UpgradePath,
 };

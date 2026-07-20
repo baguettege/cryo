@@ -1,4 +1,4 @@
-use crate::{Result, Monitor, duration, sleep, debug, bail};
+use crate::{Result, Monitor, UpgradePath, duration, sleep, debug, bail};
 use std::time::{Duration, Instant};
 
 /// The number of consecutive successful reads required to confirm a value.
@@ -58,7 +58,7 @@ pub fn wait_for_cash(monitor: &Monitor, timeout: Duration, target: u32) -> Resul
 /// Reads the currently selected tower's upgrade cost.
 ///
 /// Returns [`Err`] if a stable reading cannot be obtained before `timeout` elapses.
-pub fn read_upgrade_cost(monitor: &Monitor, timeout: Duration) -> Result<u32> {
+pub fn read_upgrade_cost(monitor: &Monitor, timeout: Duration, path: UpgradePath) -> Result<u32> {
     let start = Instant::now();
     let mut last_cost: Option<u32> = None;
     let mut streak = 0u32;
@@ -66,7 +66,10 @@ pub fn read_upgrade_cost(monitor: &Monitor, timeout: Duration) -> Result<u32> {
     while start.elapsed() < timeout {
         sleep!(POLL_INTERVAL);
 
-        let capture = monitor.capture_region(108, 613, 108, 24)?;
+        let capture = match path {
+            UpgradePath::Single | UpgradePath::Top => monitor.capture_region(108, 613, 108, 24)?,
+            UpgradePath::Bottom => monitor.capture_region(108, 736, 108, 24)?,
+        };
         let lines = capture.text()?;
 
         debug!("read_upgrade_cost_lines=[{}]", lines.join(", "));
