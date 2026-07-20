@@ -8,7 +8,7 @@ members = [
     "crates/cryo-strats",
     "bin/cryo-playground",
     "bin/cryo-spy",
-    "bin/cryo-cam",
+    "bin/cryo-cam", "bin/cryo-cli",
 ]
 
 [workspace.package]
@@ -18,3 +18,5 @@ edition = "2024"
 cryo = { path = "crates/cryo" }
 anyhow = "1.0.103"
 rdev = "0.5.3"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.150"

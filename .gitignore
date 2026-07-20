@@ -1,4 +1,5 @@
 /target
-/bin/cryo-playground
 /.env
+/bin/cryo-playground
 /latest.log
+/config.json

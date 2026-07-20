@@ -1,0 +1,8 @@
+{
+  "strategy": "easy_dead_ahead_gso",
+  "monitor": {
+    "type": "primary"
+  },
+  "load_timeout": 45,
+  "max_join_attempts": 50
+}

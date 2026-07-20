@@ -1,0 +1,15 @@
+[package]
+name = "cryo-cli"
+version = "0.1.0"
+edition.workspace = true
+
+[[bin]]
+name = "cryo"
+path = "src/main.rs"
+
+[dependencies]
+cryo.workspace = true
+cryo-strats = { path = "../../crates/cryo-strats" }
+serde.workspace = true
+serde_json.workspace = true
+dotenv = "0.15.0"

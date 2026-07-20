@@ -22,7 +22,7 @@ impl Monitor {
             .expect("failed to enumerate monitors")
             .into_iter()
             .nth(n)
-            .map(|monitor| Self::new(monitor));
+            .map(Self::new);
 
         match monitor {
             None => bail!("monitor {n} not found"),
@@ -38,7 +38,7 @@ impl Monitor {
             .expect("failed to enumerate monitors")
             .into_iter()
             .find(|monitor| monitor.is_primary().unwrap_or(false))
-            .map(|monitor| Self::new(monitor));
+            .map(Self::new);
 
         match monitor {
             None => bail!("primary monitor not found"),

@@ -302,7 +302,7 @@ impl Kbm {
         self.move_by((1, 1))?;
 
         // Give the GUI time to process the hover before clicking.
-        sleep!(20 ms);
+        sleep!(75 ms);
 
         self.click(button)?;
         Ok(())

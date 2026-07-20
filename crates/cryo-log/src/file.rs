@@ -31,14 +31,14 @@ static FILE: LazyLock<Option<Mutex<File>>> = LazyLock::new(|| {
 ///
 /// Errors encountered while writing are logged to the terminal and do not panic.
 pub(super) fn log(log: Log) {
-    if let Some(file) = &*FILE {
-        if let Err(e) = writeln!(file.lock().unwrap(), "{log}") {
-            let log = Log {
-                level: Level::Error,
-                time: Local::now(),
-                args: format_args!("error writing to `latest.log`: {e}"),
-            };
-            terminal::log(log);
-        }
+    if let Some(file) = &*FILE
+        && let Err(e) = writeln!(file.lock().unwrap(), "{log}")
+    {
+        let log = Log {
+            level: Level::Error,
+            time: Local::now(),
+            args: format_args!("error writing to `latest.log`: {e}"),
+        };
+        terminal::log(log);
     }
 }

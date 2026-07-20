@@ -11,6 +11,8 @@ use std::time::Duration;
 /// gameplay logic and should not handle joining, loading, or match end detection.
 #[derive(Debug, Clone, Copy)]
 pub struct Strategy {
+    /// The name of this strategy.
+    pub name: &'static str,
     /// The tower loadout available to `run`.
     pub loadout: [Option<Tower>; 5],
     /// The difficulty to select before entering a match.
