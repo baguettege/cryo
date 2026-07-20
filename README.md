@@ -128,6 +128,7 @@ For questions, bug reports, or help with Cryo, contact me on [Discord](https://d
 
 Thanks to:
 
+- @semicol.n - proving that automating TDS was possible
 - @ilovebunnys999 - testing, feedback, and identifying issues
 - @fvactorial - testing, feedback, and identifying issues
 

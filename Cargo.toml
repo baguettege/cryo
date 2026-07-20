@@ -8,7 +8,8 @@ members = [
     "crates/cryo-strats",
     "bin/cryo-playground",
     "bin/cryo-spy",
-    "bin/cryo-cam", "bin/cryo-cli",
+    "bin/cryo-cam",
+    "bin/cryo-cli",
 ]
 
 [workspace.package]
