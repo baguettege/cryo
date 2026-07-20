@@ -1,10 +1,6 @@
 use std::time::Duration;
 use serde::{Deserialize, Deserializer};
 use cryo::{Result, Strategy};
-use cryo_strats::{
-    easy_dead_ahead_gso,
-    easy_dead_ahead_gso_crook_boss,
-};
 
 /// Configuration for running a Cryo session.
 #[derive(Debug, Deserialize)]
@@ -39,11 +35,9 @@ where
     D: Deserializer<'de>,
 {
     let name = String::deserialize(deserializer)?;
-    match name.as_str() {
-        "easy_dead_ahead_gso" => Ok(easy_dead_ahead_gso::STRATEGY),
-        "easy_dead_ahead_gso_crook_boss" => Ok(easy_dead_ahead_gso_crook_boss::STRATEGY),
-        other => Err(serde::de::Error::custom(format!("unknown strategy `{other}`"))),
-    }
+    cryo_strats::get(&name).ok_or_else(|| {
+        serde::de::Error::custom(format!("unknown strategy `{name}`"))
+    })
 }
 
 fn deserialize_secs<'de, D>(deserializer: D) -> Result<Duration, D::Error>

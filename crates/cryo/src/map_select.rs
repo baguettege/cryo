@@ -31,7 +31,7 @@ pub fn select_modifiers(modifiers: &[Modifier]) -> Result<()> {
             sleep!(200 ms);
             mouse!(scroll Scroll::Up, by 50)?;
         } else {
-
+            mouse!(click Button::Left, at modifier.position())?;
         }
 
         sleep!(200 ms);

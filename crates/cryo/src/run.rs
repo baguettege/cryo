@@ -50,7 +50,7 @@ pub fn run(
         ready_up()?;
         sleep!(1 s);
 
-        let inflation = strategy.modifiers.iter().any(|&m| m == Modifier::Inflation);
+        let inflation = strategy.modifiers.contains(&Modifier::Inflation);
         let mut game = Game::new(monitor.clone(), strategy.loadout, inflation);
         (strategy.run)(&mut game)?;
 
