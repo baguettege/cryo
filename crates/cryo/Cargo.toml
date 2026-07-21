@@ -4,7 +4,7 @@ version = "0.1.0"
 edition.workspace = true
 
 [dependencies]
-cryo-io = { path = "../cryo-io" }
+cryo-io.workspace = true
 cryo-log = { path = "../cryo-log" }
 cryo-tds = { path = "../cryo-tds" }
 anyhow.workspace = true

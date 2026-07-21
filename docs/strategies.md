@@ -46,6 +46,8 @@ Identifier: `easy_dead_ahead_gso`
 Description:  
 Triumphs Easy Dead Ahead using Golden Soldier.
 
+It is recommended to have all modifiers, however this strategy may work without some.
+
 Loadout:
 1. Golden Soldier
 

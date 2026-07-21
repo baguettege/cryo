@@ -1,6 +1,5 @@
 use super::{Log, Level, terminal};
 use std::{sync::{LazyLock, Mutex}, fs::{File, OpenOptions}, io::Write};
-use chrono::Local;
 
 /// The latest log file.
 ///
@@ -16,29 +15,23 @@ static FILE: LazyLock<Option<Mutex<File>>> = LazyLock::new(|| {
     match file {
         Ok(file) => Some(Mutex::new(file)),
         Err(e) => {
-            let log = Log {
-                level: Level::Error,
-                time: Local::now(),
-                args: format_args!("failed to open `latest.log`: {e}; file logging disabled"),
-            };
+            let args = format_args!("failed to open `latest.log`: {e}; file logging disabled");
+            let log = Log::new(Level::Error, args);
             terminal::log(log);
             None
         }
     }
 });
 
-/// Writes a log message to the log file.
+/// Writes a log message to the log file, blocking until completion.
 ///
 /// Errors encountered while writing are logged to the terminal and do not panic.
-pub(super) fn log(log: Log) {
+pub(crate) fn log(log: Log) {
     if let Some(file) = &*FILE
         && let Err(e) = writeln!(file.lock().unwrap(), "{log}")
     {
-        let log = Log {
-            level: Level::Error,
-            time: Local::now(),
-            args: format_args!("error writing to `latest.log`: {e}"),
-        };
+        let args = format_args!("error writing to `latest.log`: {e}");
+        let log = Log::new(Level::Error, args);
         terminal::log(log);
     }
 }

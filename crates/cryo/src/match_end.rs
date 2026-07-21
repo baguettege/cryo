@@ -91,7 +91,7 @@ pub fn wait_for_match_end(monitor: &Monitor, timeout: Duration) -> Result<bool> 
 
         let found = lines.iter().any(|s| is_match_end_text(s));
 
-        debug!("found_match_end={found}, lines_read=[{}]", lines.join(", "));
+        debug!("match-end_found={found}, match_end_lines=[{}]", lines.join(", "));
 
         streak = if found { streak + 1 } else { 0 };
         if streak >= STREAK_THRESHOLD {

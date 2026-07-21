@@ -22,8 +22,10 @@ pub fn wait_for_cash(monitor: &Monitor, timeout: Duration, target: u32) -> Resul
     while start.elapsed() < timeout {
         sleep!(POLL_INTERVAL);
 
-        let capture = monitor.capture_region(1205, 1007, 64, 16)?;
+        let capture = monitor.capture_region(1212, 1005, 72, 20)?;
         let Ok(lines) = capture.text() else { continue; };
+
+        debug!("current_cash_lines=[{}]", lines.join(", "));
 
         let cash = lines
             .iter()
@@ -67,12 +69,12 @@ pub fn read_upgrade_cost(monitor: &Monitor, timeout: Duration, path: UpgradePath
         sleep!(POLL_INTERVAL);
 
         let capture = match path {
-            UpgradePath::Single | UpgradePath::Top => monitor.capture_region(108, 613, 108, 24)?,
-            UpgradePath::Bottom => monitor.capture_region(108, 736, 108, 24)?,
+            UpgradePath::Single | UpgradePath::Top => monitor.capture_region(106, 610, 108, 26)?,
+            UpgradePath::Bottom => monitor.capture_region(106, 735, 108, 26)?,
         };
         let lines = capture.text()?;
 
-        debug!("read_upgrade_cost_lines=[{}]", lines.join(", "));
+        debug!("upgrade_cost_lines=[{}]", lines.join(", "));
 
         let cost = lines
             .iter()
@@ -98,26 +100,35 @@ pub fn read_upgrade_cost(monitor: &Monitor, timeout: Duration, path: UpgradePath
 
 /// Parses a raw screen capture string into a cash value.
 ///
-/// Strips anything resembling a `$` from the beginning and drops all non-digit
-/// characters before parsing. Returns [`None`] if validating `input`'s structure
-/// fails.
+/// Strips anything resembling a `$` from the beginning and normalizes common OCR
+/// character substitutions before parsing. Returns [`None`] if validating `input`'s
+/// structure fails.
 fn parse_cash(input: &str) -> Option<u32> {
     let input = input.trim();
     if input.is_empty() { return None; }
 
-    let number = if matches!(input.chars().next()?, '$' | '5' | 's' | 'S') {
+    let number = if matches!(input.chars().next()?, '$' | '5' | 'S' | 's') {
         let mut chars = input.chars();
         chars.next();
         chars.as_str()
     } else {
-        return None;
+        input
     };
 
-    let sanitized: String = number
+    let normalized: String = number
         .chars()
-        .filter(|c| c.is_ascii_digit())
+        .filter_map(|c| match c {
+            '0'..='9' => Some(c),
+            'O' | 'o' | 'Q' | 'D' => Some('0'),
+            'I' | 'i' | 'l' | 'L' => Some('1'),
+            'Z' | 'z' => Some('2'),
+            'S' | 's' => Some('5'),
+            'G' => Some('6'),
+            'B' => Some('8'),
+            _ => None,
+        })
         .collect();
-    if sanitized.is_empty() { return None; }
+    if normalized.is_empty() { return None; }
 
-    sanitized.parse::<u32>().ok()
+    normalized.parse::<u32>().ok()
 }

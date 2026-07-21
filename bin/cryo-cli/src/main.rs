@@ -15,7 +15,7 @@ fn main() -> Result<()> {
         Ok(config) => config,
         Err(e) => bail!("failed to read `config.json`: {e}"),
     };
-    
+
     cryo::enable_exit_hotkey();
     loop {
         if let Err(e) = run(&config) {
@@ -33,7 +33,7 @@ fn run(config: &Config) -> Result<()> {
         MonitorKind::Index { index } => Monitor::nth(index)?,
     };
 
-    info!("using monitor `{}`", monitor.name()?);
+    info!("using monitor: {}", monitor.name()?);
     info!("running strategy: {}", config.strategy.name);
 
     cryo::run(

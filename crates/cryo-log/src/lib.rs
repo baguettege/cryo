@@ -1,12 +1,18 @@
 //! Logging utilities for Cryo.
+//!
+//! Currently, supports logging to:
+//! - terminal
+//! - file
+//! - webhook
 
 mod terminal;
 mod file;
+mod webhook;
 
 use std::{sync::LazyLock, fmt::{Display, Formatter, Arguments}};
 use chrono::{Local, DateTime};
 
-/// Logs to the console at the `debug` level with the current system time prepended.
+/// Logs at the `debug` level with the current system time prepended.
 #[macro_export]
 macro_rules! debug {
     ($($arg:tt)*) => {
@@ -14,7 +20,7 @@ macro_rules! debug {
     };
 }
 
-/// Logs to the console at the `info` level with the current system time prepended.
+/// Logs at the `info` level with the current system time prepended.
 #[macro_export]
 macro_rules! info {
     ($($arg:tt)*) => {
@@ -22,7 +28,7 @@ macro_rules! info {
     };
 }
 
-/// Logs to the console at the `warn` level with the current system time prepended.
+/// Logs at the `warn` level with the current system time prepended.
 #[macro_export]
 macro_rules! warn {
     ($($arg:tt)*) => {
@@ -30,7 +36,7 @@ macro_rules! warn {
     };
 }
 
-/// Logs to the console at the `error` level with the current system time prepended.
+/// Logs at the `error` level with the current system time prepended.
 #[macro_export]
 macro_rules! error {
     ($($arg:tt)*) => {
@@ -66,6 +72,13 @@ struct Log<'a> {
     args: Arguments<'a>,
 }
 
+impl<'a> Log<'a> {
+    /// Creates a new [`Log`] with the current local time.
+    fn new(level: Level, args: Arguments<'a>) -> Self {
+        Self { level, time: Local::now(), args }
+    }
+}
+
 impl Display for Log<'_> {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         write!(
@@ -79,7 +92,7 @@ impl Display for Log<'_> {
 }
 
 /// Whether debug logging is enabled through the `DEBUG` environment variable.
-/// 
+///
 /// Enabled when `DEBUG` is set to `"true"` (case-insensitive).
 static DEBUG: LazyLock<bool> = LazyLock::new(|| {
     std::env::var("DEBUG").is_ok_and(|s| s.eq_ignore_ascii_case("true"))
@@ -88,10 +101,9 @@ static DEBUG: LazyLock<bool> = LazyLock::new(|| {
 #[doc(hidden)]
 pub fn log(args: Arguments, level: Level) {
     if level == Level::Debug && !*DEBUG { return; }
+    let log = Log::new(level, args);
 
-    let time = Local::now();
-    let log = Log { level, time, args };
-    
     terminal::log(log);
     file::log(log);
+    webhook::log(log);
 }

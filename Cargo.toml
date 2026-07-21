@@ -16,6 +16,7 @@ members = [
 edition = "2024"
 
 [workspace.dependencies]
+cryo-io = { path = "crates/cryo-io" }
 cryo = { path = "crates/cryo" }
 anyhow = "1.0.103"
 rdev = "0.5.3"

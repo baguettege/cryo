@@ -1,5 +1,7 @@
 # Development
 
+This guide assumes familiarity with Rust.
+
 ---
 
 ## Prerequisites
@@ -51,14 +53,14 @@ This is useful for mapping tower placement coordinates used by strategies.
 
 ## Adding Strategies
 
-Strategies are implemented in `cryo-strats`.
+Strategies are implemented in [cryo-strats](../crates/cryo-strats).
 
 To add a new strategy:
 
 1. Create a new strategy module.
 2. Implement the strategy `run` function.
 3. Define the `Strategy`.
-4. Register the strategy in the strategy registry.
+4. Register the strategy in the `strategies` function.
 
 For example:
 
