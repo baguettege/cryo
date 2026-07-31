@@ -118,12 +118,6 @@ Copy `config.example.json` to `config.json` and configure your settings before s
 
 ---
 
-## Support
-
-For questions, bug reports, or help with Cryo, contact me on [Discord](https://discord.com/users/744915651059253249).
-
----
-
 ## Credits
 
 Thanks to:
